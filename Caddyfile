@@ -1,0 +1,5 @@
+# Replace with your domain; Caddy fetches a Let's Encrypt certificate automatically.
+sync.example.com {
+	encode gzip
+	reverse_proxy dogear:8080
+}

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dogear</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='5' y='3' width='22' height='26' rx='3' fill='%23b4532a'/><rect x='9' y='8' width='14' height='2' fill='%23fff8ee'/><rect x='9' y='13' width='10' height='2' fill='%23fff8ee'/></svg>">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <!-- Signed-out view -->
+  <main id="auth" class="auth" hidden>
+    <div class="auth-card">
+      <h1 class="brand">dog<span>ear</span></h1>
+      <p class="muted">Your own KOReader progress sync.</p>
+      <form id="auth-form">
+        <label>Username <input name="username" autocomplete="username" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <p class="error" id="auth-error" role="alert"></p>
+        <button type="submit" class="primary" id="auth-submit">Sign in</button>
+      </form>
+      <p class="muted small" id="auth-switch"></p>
+      <p class="muted small">Use the same username and password you entered in KOReader's Progress sync.</p>
+    </div>
+  </main>
+
+  <!-- Signed-in app -->
+  <div id="app" hidden>
+    <header class="topbar">
+      <h1 class="brand">dog<span>ear</span></h1>
+      <nav>
+        <button data-view="library" class="active">Library</button>
+        <button data-view="stats">Stats</button>
+        <button data-view="settings">Settings</button>
+        <button data-view="admin" id="nav-admin" hidden>Admin</button>
+      </nav>
+      <div class="who"><span id="who"></span> <button class="link" id="logout">Sign out</button></div>
+    </header>
+
+    <section id="view-library" class="view">
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Search title, author or file…" aria-label="Search">
+        <div class="seg" id="filter" role="group" aria-label="Filter">
+          <button data-filter="reading" class="active">Reading</button>
+          <button data-filter="finished">Finished</button>
+          <button data-filter="all">All</button>
+        </div>
+      </div>
+      <div id="summary" class="summary"></div>
+      <div id="books" class="books"></div>
+      <p id="empty" class="empty" hidden></p>
+    </section>
+
+    <section id="view-stats" class="view" hidden>
+      <div class="tiles" id="tiles"></div>
+      <div class="panel">
+        <h2>Reading activity</h2>
+        <p class="muted small">Each square is a day; darker means more of a book read that day.</p>
+        <div id="heatmap" class="heatmap"></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h2>Last 30 days</h2><div id="bars" class="bars"></div></div>
+        <div class="panel"><h2>Devices</h2><ul id="devices" class="list"></ul></div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view" hidden>
+      <div class="panel">
+        <h2>Connect KOReader</h2>
+        <ol class="steps">
+          <li>Open a book, then <b>Tools (🔧) → Progress sync → Custom sync server</b>.</li>
+          <li>Enter <code id="server-url"></code> <button class="link" id="copy-url">Copy</button></li>
+          <li>Choose <b>Login</b> (or <b>Register</b> if you don't have an account yet).</li>
+          <li>Optional: turn on the option to send book metadata so titles and authors show up here instead of file hashes.</li>
+        </ol>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <h2>Change password</h2>
+          <form id="pw-form">
+            <label>Current password <input type="password" name="current" autocomplete="current-password" required></label>
+            <label>New password <input type="password" name="new" autocomplete="new-password" required></label>
+            <p class="muted small">You'll need to log in again in KOReader on each device afterwards.</p>
+            <p class="error" id="pw-msg" role="status"></p>
+            <button class="primary" type="submit">Change password</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Your data</h2>
+          <p>Download every book position and reading session as JSON.</p>
+          <a class="button" href="/api/export" download>Export JSON</a>
+          <h2 class="danger-h">Delete account</h2>
+          <p class="muted small">Removes your account and all sync data. This can't be undone.</p>
+          <button class="danger" id="delete-account">Delete my account</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-admin" class="view" hidden>
+      <div class="panel">
+        <h2>Registration</h2>
+        <label class="switch"><input type="checkbox" id="reg-toggle"> Allow new accounts to register (from KOReader or this page)</label>
+      </div>
+      <div class="panel">
+        <h2>Users</h2>
+        <table class="table">
+          <thead><tr><th>User</th><th>Books</th><th>Last sync</th><th>Joined</th><th></th></tr></thead>
+          <tbody id="users"></tbody>
+        </table>
+        <form id="add-user" class="inline">
+          <input name="username" placeholder="New username" required>
+          <input name="password" type="password" placeholder="Password" required autocomplete="new-password">
+          <button type="submit">Add user</button>
+          <span class="error" id="add-user-msg"></span>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <!-- Book detail -->
+  <dialog id="book-dialog">
+    <form method="dialog" class="dialog-close"><button aria-label="Close">✕</button></form>
+    <div id="book-detail"></div>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

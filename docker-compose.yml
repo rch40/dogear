@@ -1,0 +1,33 @@
+# Quick start:  docker compose up -d   ->  http://<host>:8080
+# With HTTPS:   set your domain in Caddyfile, then
+#               docker compose --profile https up -d
+services:
+  dogear:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+    environment:
+      # Close sign-ups after you've registered (or toggle it in the Admin tab).
+      OPEN_REGISTRATION: "true"
+      # Set to "true" once you're serving over HTTPS.
+      SECURE_COOKIES: "false"
+      # Use PostgreSQL instead of the built-in SQLite file:
+      # DATABASE_URL: postgresql+psycopg://dogear:secret@db/dogear
+
+  caddy:
+    image: caddy:2
+    profiles: ["https"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [dogear]
+
+volumes:
+  caddy_data:
